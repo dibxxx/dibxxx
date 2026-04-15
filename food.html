@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Food Meal Planner</title>
+    <style>
+      :root {
+        --bg: #0b0b0b;
+        --panel: #121212;
+        --panel-2: #191919;
+        --panel-3: #202020;
+        --border: #2b2b2b;
+        --border-soft: #383838;
+        --text: #ffffff;
+        --muted: #ababab;
+        --muted-2: #7b7b7b;
+        --accent: #ffffff;
+        --accent-text: #000000;
+        --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, Arial, sans-serif;
+        background: linear-gradient(180deg, #090909 0%, #101010 100%);
+        color: var(--text);
+      }
+
+      .container {
+        max-width: 1850px;
+        margin: 0 auto;
+        padding: 28px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 24px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+      }
+
+      .eyebrow {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.28em;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(32px, 5vw, 54px);
+        line-height: 1;
+      }
+
+      .subtext {
+        max-width: 760px;
+        color: var(--muted);
+        line-height: 1.6;
+        margin-top: 12px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        padding: 14px 18px;
+        border-radius: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        border-color: var(--border-soft);
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .stat-card,
+      .day-card,
+      .details-panel {
+        background: rgba(18, 18, 18, 0.95);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .stat-card {
+        padding: 18px;
+      }
+
+      .label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.24em;
+        color: var(--muted-2);
+      }
+
+      .value {
+        margin-top: 10px;
+        font-size: 28px;
+        font-weight: 800;
+      }
+
+      .value.small {
+        font-size: 18px;
+      }
+
+      .main-layout {
+        display: grid;
+        grid-template-columns: 1.7fr 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .days-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .day-card {
+        padding: 18px;
+        background: linear-gradient(180deg, #151515 0%, #101010 100%);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+
+      .day-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--border-soft);
+      }
+
+      .day-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .day-title {
+        font-size: 28px;
+        font-weight: 800;
+        margin-top: 8px;
+      }
+
+      .pill {
+        border: 1px solid var(--border-soft);
+        background: var(--panel-3);
+        color: #d8d8d8;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .focus-box,
+      .notes-box,
+      .details-box {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+      }
+
+      .focus-box {
+        margin-bottom: 16px;
+        border-style: dashed;
+      }
+
+      .meal-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .meal-btn {
+        width: 100%;
+        text-align: left;
+        background: #161616;
+        color: white;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 14px;
+        cursor: pointer;
+        transition: 0.2s ease;
+      }
+
+      .meal-btn:hover {
+        border-color: var(--border-soft);
+        background: #1b1b1b;
+      }
+
+      .meal-btn.active {
+        background: white;
+        color: black;
+        border-color: white;
+      }
+
+      .meal-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .meal-meta {
+        font-size: 12px;
+        color: var(--muted-2);
+        margin-bottom: 5px;
+      }
+
+      .meal-btn.active .meal-meta {
+        color: #4a4a4a;
+      }
+
+      .meal-name {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .cal-pill {
+        font-size: 12px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: #262626;
+        color: #cfcfcf;
+        white-space: nowrap;
+      }
+
+      .meal-btn.active .cal-pill {
+        background: black;
+        color: white;
+      }
+
+      .notes-box {
+        margin-top: 16px;
+      }
+
+      .notes-text,
+      .details-text {
+        color: var(--muted);
+        line-height: 1.7;
+        margin-top: 10px;
+        font-size: 14px;
+      }
+
+      .details-panel {
+        padding: 20px;
+        position: sticky;
+        top: 24px;
+      }
+
+      .details-title {
+        font-size: 30px;
+        font-weight: 800;
+        margin-top: 12px;
+      }
+
+      .details-sub {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .details-box {
+        margin-top: 18px;
+        background: #101010;
+      }
+
+      .image-wrap {
+        overflow: hidden;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        background: #0f0f0f;
+        margin-top: 12px;
+      }
+
+      .image-wrap img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+      }
+
+      @media (max-width: 1500px) {
+        .days-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 1100px) {
+        .main-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .details-panel {
+          position: static;
+        }
+
+        .days-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 760px) {
+        .container {
+          padding: 16px;
+        }
+
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        .days-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .day-title,
+        .details-title {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="topbar">
+        <div>
+          <div class="eyebrow">Team Food Planner</div>
+          <h1>Daily Meal Board</h1>
+          <div class="subtext">
+            Same idea as the workout version, but for food. Click any meal to open
+            its description and image. I filled it with random examples for now.
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn">Edit Meals</button>
+          <button class="btn primary">Share With Friends</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="label">Total Days</div>
+          <div class="value">5</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Meals Per Day</div>
+          <div class="value small">4 Meals</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Active Meal</div>
+          <div class="value small" id="activeMealName">Avocado Toast</div>
+        </div>
+      </div>
+
+      <div class="main-layout">
+        <div class="days-grid" id="daysGrid"></div>
+
+        <div class="details-panel">
+          <div class="label">Meal Details</div>
+          <div class="details-title" id="detailsTitle">Avocado Toast</div>
+          <div class="details-sub" id="detailsSub">Day 1 • 420 kcal</div>
+
+          <div class="details-box">
+            <div class="label">Description</div>
+            <div class="details-text" id="detailsDescription">
+              Crispy toast layered with smashed avocado, eggs, chili flakes, and a fresh side salad.
+            </div>
+          </div>
+
+          <div class="details-box">
+            <div class="label">Meal Image</div>
+            <div class="image-wrap">
+              <img
+                id="detailsImage"
+                src="https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=1200&q=80"
+                alt="Meal image"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const mealDays = [
+        {
+          day: 1,
+          focus: "Balanced Start",
+          meals: [
+            {
+              name: "Avocado Toast",
+              calories: "420 kcal",
+              description: "Crispy toast layered with smashed avocado, eggs, chili flakes, and a fresh side salad.",
+              imageUrl: "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Greek Yogurt Bowl",
+              calories: "310 kcal",
+              description: "Creamy yogurt topped with berries, honey, oats, and crunchy nuts for a light breakfast.",
+              imageUrl: "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Chicken Rice Plate",
+              calories: "640 kcal",
+              description: "Grilled chicken served with seasoned rice and roasted vegetables for a filling lunch.",
+              imageUrl: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Fruit Smoothie",
+              calories: "250 kcal",
+              description: "A refreshing smoothie made with banana, strawberries, milk, and a spoon of peanut butter.",
+              imageUrl: "https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=1200&q=80",
+            },
+          ],
+        },
+        {
+          day: 2,
+          focus: "High Protein",
+          meals: [
+            {
+              name: "Omelette Plate",
+              calories: "390 kcal",
+              description: "Three-egg omelette with spinach, cheese, and tomatoes served with toast.",
+              imageUrl: "https://images.unsplash.com/photo-1510693206972-df098062cb71?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Turkey Sandwich",
+              calories: "470 kcal",
+              description: "Whole grain sandwich stacked with turkey, lettuce, tomato, and a light sauce.",
+              imageUrl: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Salmon Bowl",
+              calories: "690 kcal",
+              description: "Baked salmon over rice with avocado, cucumber, and sesame toppings.",
+              imageUrl: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Protein Pancakes",
+              calories: "360 kcal",
+              description: "Soft pancakes topped with banana slices and a drizzle of maple syrup.",
+              imageUrl: "https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=80",
+            },
+          ],
+        },
+        {
+          day: 3,
+          focus: "Clean Eating",
+          meals: [
+            {
+              name: "Oatmeal Bowl",
+              calories: "330 kcal",
+              description: "Warm oats topped with blueberries, sliced banana, and cinnamon.",
+              imageUrl: "https://images.unsplash.com/photo-1517673400267-0251440c45dc?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Caesar Wrap",
+              calories: "510 kcal",
+              description: "Grilled chicken wrapped with lettuce, parmesan, and creamy caesar dressing.",
+              imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Steak & Potatoes",
+              calories: "760 kcal",
+              description: "Juicy steak with roasted baby potatoes and green beans on the side.",
+              imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Berry Parfait",
+              calories: "280 kcal",
+              description: "Layers of yogurt, granola, and fresh berries for a simple snack or dessert.",
+              imageUrl: "https://images.unsplash.com/photo-1488477304112-4944851de03d?auto=format&fit=crop&w=1200&q=80",
+            },
+          ],
+        },
+        {
+          day: 4,
+          focus: "Comfort Meals",
+          meals: [
+            {
+              name: "French Toast",
+              calories: "440 kcal",
+              description: "Golden french toast topped with powdered sugar and strawberries.",
+              imageUrl: "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Pasta Bowl",
+              calories: "680 kcal",
+              description: "Creamy pasta with herbs, parmesan, and grilled chicken pieces.",
+              imageUrl: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Burger Plate",
+              calories: "790 kcal",
+              description: "Classic burger with cheese, lettuce, tomato, and crispy fries.",
+              imageUrl: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Chocolate Shake",
+              calories: "390 kcal",
+              description: "Rich chocolate milkshake with whipped topping for a sweet treat.",
+              imageUrl: "https://images.unsplash.com/photo-1577805947697-89e18249d767?auto=format&fit=crop&w=1200&q=80",
+            },
+          ],
+        },
+        {
+          day: 5,
+          focus: "Weekend Mix",
+          meals: [
+            {
+              name: "Bagel & Eggs",
+              calories: "430 kcal",
+              description: "Toasted bagel served with scrambled eggs and fresh greens.",
+              imageUrl: "https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Sushi Set",
+              calories: "520 kcal",
+              description: "Assorted sushi rolls with soy sauce, ginger, and wasabi.",
+              imageUrl: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Chicken Tacos",
+              calories: "610 kcal",
+              description: "Soft tacos filled with grilled chicken, salsa, lettuce, and avocado.",
+              imageUrl: "https://images.unsplash.com/photo-1552332386-f8dd00dc2f85?auto=format&fit=crop&w=1200&q=80",
+            },
+            {
+              name: "Ice Cream Cup",
+              calories: "290 kcal",
+              description: "Creamy vanilla ice cream topped with chocolate sauce and nuts.",
+              imageUrl: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=1200&q=80",
+            },
+          ],
+        },
+      ];
+
+      let selectedMeal = { day: 1, mealIndex: 0 };
+
+      const daysGrid = document.getElementById("daysGrid");
+      const activeMealName = document.getElementById("activeMealName");
+      const detailsTitle = document.getElementById("detailsTitle");
+      const detailsSub = document.getElementById("detailsSub");
+      const detailsDescription = document.getElementById("detailsDescription");
+      const detailsImage = document.getElementById("detailsImage");
+
+      function getActiveMeal() {
+        const activeDay = mealDays.find((item) => item.day === selectedMeal.day);
+        const activeMeal = activeDay.meals[selectedMeal.mealIndex];
+        return { activeDay, activeMeal };
+      }
+
+      function updateDetails() {
+        const { activeDay, activeMeal } = getActiveMeal();
+        activeMealName.textContent = activeMeal.name;
+        detailsTitle.textContent = activeMeal.name;
+        detailsSub.textContent = `Day ${activeDay.day} • ${activeMeal.calories}`;
+        detailsDescription.textContent = activeMeal.description;
+        detailsImage.src = activeMeal.imageUrl;
+        detailsImage.alt = activeMeal.name;
+      }
+
+      function renderDays() {
+        daysGrid.innerHTML = "";
+
+        mealDays.forEach((dayItem) => {
+          const dayCard = document.createElement("div");
+          dayCard.className = "day-card";
+
+          const mealButtons = dayItem.meals
+            .map((meal, mealIndex) => {
+              const isActive =
+                selectedMeal.day === dayItem.day && selectedMeal.mealIndex === mealIndex;
+
+              return `
+                <button class="meal-btn ${isActive ? "active" : ""}" data-day="${dayItem.day}" data-meal-index="${mealIndex}">
+                  <div class="meal-row">
+                    <div>
+                      <div class="meal-meta">Meal ${mealIndex + 1}</div>
+                      <div class="meal-name">${meal.name}</div>
+                    </div>
+                    <div class="cal-pill">${meal.calories}</div>
+                  </div>
+                </button>
+              `;
+            })
+            .join("");
+
+          dayCard.innerHTML = `
+            <div class="day-head">
+              <div>
+                <div class="label">Meal Day</div>
+                <div class="day-title">Day ${dayItem.day}</div>
+              </div>
+              <div class="pill">4 meals</div>
+            </div>
+
+            <div class="focus-box">
+              <div class="label">Main Theme</div>
+              <div class="details-text">${dayItem.focus}</div>
+            </div>
+
+            <div class="meal-list">
+              ${mealButtons}
+            </div>
+
+            <div class="notes-box">
+              <div class="label">Notes</div>
+              <div class="notes-text">
+                Click a meal to open its description and image on the side.
+              </div>
+            </div>
+          `;
+
+          daysGrid.appendChild(dayCard);
+        });
+
+        document.querySelectorAll(".meal-btn").forEach((button) => {
+          button.addEventListener("click", () => {
+            selectedMeal = {
+              day: Number(button.dataset.day),
+              mealIndex: Number(button.dataset.mealIndex),
+            };
+            updateDetails();
+            renderDays();
+          });
+        });
+      }
+
+      updateDetails();
+      renderDays();
+    </script>
+  </body>
+</html>

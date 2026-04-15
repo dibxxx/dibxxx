@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gym Workout Planner</title>
+    <style>
+      :root {
+        --bg: #0a0a0a;
+        --panel: #111111;
+        --panel-2: #171717;
+        --panel-3: #1f1f1f;
+        --border: #2a2a2a;
+        --border-soft: #333333;
+        --text: #ffffff;
+        --muted: #a3a3a3;
+        --muted-2: #737373;
+        --accent: #ffffff;
+        --accent-text: #000000;
+        --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+        --radius-md: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, Arial, sans-serif;
+        background: linear-gradient(180deg, #090909 0%, #0f0f0f 100%);
+        color: var(--text);
+      }
+
+      .container {
+        max-width: 1850px;
+        margin: 0 auto;
+        padding: 28px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        align-items: end;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+      }
+
+      .eyebrow {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.28em;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(32px, 5vw, 54px);
+        line-height: 1;
+      }
+
+      .subtext {
+        max-width: 760px;
+        color: var(--muted);
+        line-height: 1.6;
+        margin-top: 12px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        padding: 14px 18px;
+        border-radius: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        border-color: var(--border-soft);
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .stat-card,
+      .day-card,
+      .details-panel {
+        background: rgba(17, 17, 17, 0.92);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .stat-card {
+        padding: 18px;
+      }
+
+      .label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.24em;
+        color: var(--muted-2);
+      }
+
+      .value {
+        margin-top: 10px;
+        font-size: 28px;
+        font-weight: 800;
+      }
+
+      .value.small {
+        font-size: 18px;
+      }
+
+      .main-layout {
+        display: grid;
+        grid-template-columns: 1.7fr 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .days-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .day-card {
+        padding: 18px;
+        background: linear-gradient(180deg, #141414 0%, #0f0f0f 100%);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+
+      .day-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--border-soft);
+      }
+
+      .day-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .day-title {
+        font-size: 28px;
+        font-weight: 800;
+        margin-top: 8px;
+      }
+
+      .pill {
+        border: 1px solid var(--border-soft);
+        background: var(--panel-3);
+        color: #d4d4d4;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .focus-box,
+      .notes-box,
+      .details-box {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+      }
+
+      .focus-box {
+        margin-bottom: 16px;
+        border-style: dashed;
+      }
+
+      .exercise-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .exercise-btn {
+        width: 100%;
+        text-align: left;
+        background: #161616;
+        color: white;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 14px;
+        cursor: pointer;
+        transition: 0.2s ease;
+      }
+
+      .exercise-btn:hover {
+        border-color: var(--border-soft);
+        background: #1a1a1a;
+      }
+
+      .exercise-btn.active {
+        background: white;
+        color: black;
+        border-color: white;
+      }
+
+      .exercise-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .exercise-meta {
+        font-size: 12px;
+        color: var(--muted-2);
+        margin-bottom: 5px;
+      }
+
+      .exercise-btn.active .exercise-meta {
+        color: #4a4a4a;
+      }
+
+      .exercise-name {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .set-pill {
+        font-size: 12px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: #262626;
+        color: #cfcfcf;
+        white-space: nowrap;
+      }
+
+      .exercise-btn.active .set-pill {
+        background: black;
+        color: white;
+      }
+
+      .notes-box {
+        margin-top: 16px;
+      }
+
+      .notes-text,
+      .details-text {
+        color: var(--muted);
+        line-height: 1.7;
+        margin-top: 10px;
+        font-size: 14px;
+      }
+
+      .details-panel {
+        padding: 20px;
+        position: sticky;
+        top: 24px;
+      }
+
+      .details-title {
+        font-size: 30px;
+        font-weight: 800;
+        margin-top: 12px;
+      }
+
+      .details-sub {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .details-box {
+        margin-top: 18px;
+        background: #101010;
+      }
+
+      .video-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .video-wrap {
+        overflow: hidden;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        background: black;
+      }
+
+      .video-wrap iframe {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border: 0;
+      }
+
+      @media (max-width: 1500px) {
+        .days-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 1100px) {
+        .main-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .details-panel {
+          position: static;
+        }
+
+        .days-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 760px) {
+        .container {
+          padding: 16px;
+        }
+
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        .days-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .day-title,
+        .details-title {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="topbar">
+        <div>
+          <div class="eyebrow">Team Workout Planner</div>
+          <h1>Gym Schedule Board</h1>
+          <div class="subtext">
+            Click any exercise to open its description and its own YouTube video.
+            Everything is placeholder for now, so you and your friends can rename
+            and replace it later.
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn">Edit Plan</button>
+          <button class="btn primary">Share With Team</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="label">Total Days</div>
+          <div class="value">5</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Workout Type</div>
+          <div class="value small">Mixed Split</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Active Exercise</div>
+          <div class="value small" id="activeExerciseName">Bench Press</div>
+        </div>
+      </div>
+
+      <div class="main-layout">
+        <div class="days-grid" id="daysGrid"></div>
+
+        <div class="details-panel">
+          <div class="label">Exercise Details</div>
+          <div class="details-title" id="detailsTitle">Bench Press</div>
+          <div class="details-sub" id="detailsSub">Day 1 • 3 x 12</div>
+
+          <div class="details-box">
+            <div class="label">Description</div>
+            <div class="details-text" id="detailsDescription">
+              A classic chest movement that also trains the shoulders and triceps.
+              Keep your feet planted, control the bar, and press with steady form.
+            </div>
+          </div>
+
+          <div class="details-box">
+            <div class="video-head">
+              <div class="label">Training Video</div>
+              <div class="pill">YouTube Embed</div>
+            </div>
+            <div class="video-wrap">
+              <iframe
+                id="detailsVideo"
+                src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+                title="Exercise video"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const workoutDays = [
+        {
+          day: 1,
+          focus: "Random Focus 1",
+          exercises: [
+            {
+              name: "Bench Press",
+              sets: "3 x 12",
+              description:
+                "A classic chest movement that also trains the shoulders and triceps. Keep your feet planted, control the bar, and press with steady form.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Incline Dumbbell Press",
+              sets: "3 x 12",
+              description:
+                "Targets the upper chest with a deeper stretch than a barbell variation. Lower slowly and avoid flaring the elbows too much.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Cable Fly",
+              sets: "3 x 12",
+              description:
+                "A controlled chest isolation exercise. Focus on squeezing the chest at the center and keeping tension through the full motion.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Push Ups",
+              sets: "3 x 12",
+              description:
+                "A bodyweight press movement that trains chest, shoulders, and triceps. Keep your body straight and lower with control.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+          ],
+        },
+        {
+          day: 2,
+          focus: "Random Focus 2",
+          exercises: [
+            {
+              name: "Pull Ups",
+              sets: "3 x 12",
+              description:
+                "A strong back-building movement that mainly targets the lats and upper back. Avoid swinging and pull your chest upward.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Barbell Row",
+              sets: "3 x 12",
+              description:
+                "Builds thickness in the back. Keep a stable torso angle and pull the bar toward your lower chest or upper abs.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Lat Pulldown",
+              sets: "3 x 12",
+              description:
+                "Useful for developing the lats with controlled form. Pull the bar to the upper chest without leaning back too much.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Hammer Curl",
+              sets: "3 x 12",
+              description:
+                "Targets the biceps and brachialis with a neutral grip. Keep your elbows tucked and avoid using momentum.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+          ],
+        },
+        {
+          day: 3,
+          focus: "Random Focus 3",
+          exercises: [
+            {
+              name: "Squat",
+              sets: "3 x 12",
+              description:
+                "A key lower-body compound exercise. Brace your core, keep your chest up, and push through the mid-foot.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Leg Press",
+              sets: "3 x 12",
+              description:
+                "Great for training quads and glutes with support from the machine. Lower the sled with control and avoid locking the knees hard.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Romanian Deadlift",
+              sets: "3 x 12",
+              description:
+                "Focuses on hamstrings and glutes. Hinge at the hips, keep the bar close to the legs, and maintain a flat back.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Calf Raises",
+              sets: "3 x 12",
+              description:
+                "An isolation movement for calf development. Use a slow stretch at the bottom and a strong squeeze at the top.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+          ],
+        },
+        {
+          day: 4,
+          focus: "Random Focus 4",
+          exercises: [
+            {
+              name: "Shoulder Press",
+              sets: "3 x 12",
+              description:
+                "A compound shoulder movement that targets the front and side delts. Press overhead smoothly and avoid over-arching the back.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Lateral Raise",
+              sets: "3 x 12",
+              description:
+                "A side-delt isolation exercise for building shoulder width. Raise with control and stop around shoulder level.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Rear Delt Fly",
+              sets: "3 x 12",
+              description:
+                "Targets the rear delts and upper back. Keep the movement clean and focus on opening the arms wide.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Shrugs",
+              sets: "3 x 12",
+              description:
+                "Builds the upper traps. Lift the shoulders straight up, pause briefly, and lower with control.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+          ],
+        },
+        {
+          day: 5,
+          focus: "Random Focus 5",
+          exercises: [
+            {
+              name: "Deadlift",
+              sets: "3 x 12",
+              description:
+                "A full-body strength movement that heavily trains the posterior chain. Brace hard, keep the bar close, and drive through the floor.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Chest Press",
+              sets: "3 x 12",
+              description:
+                "A machine-based pressing movement that allows controlled chest training. Keep the shoulder blades stable while pressing.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Seated Row",
+              sets: "3 x 12",
+              description:
+                "A rowing variation for mid-back development. Pull toward the torso and avoid rounding the shoulders forward.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+            {
+              name: "Plank Hold",
+              sets: "3 x 30s",
+              description:
+                "A core stability exercise. Keep your body in a straight line and avoid letting the hips sag.",
+              videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            },
+          ],
+        },
+      ];
+
+      let selectedExercise = {
+        day: 1,
+        exerciseIndex: 0,
+      };
+
+      const daysGrid = document.getElementById("daysGrid");
+      const activeExerciseName = document.getElementById("activeExerciseName");
+      const detailsTitle = document.getElementById("detailsTitle");
+      const detailsSub = document.getElementById("detailsSub");
+      const detailsDescription = document.getElementById("detailsDescription");
+      const detailsVideo = document.getElementById("detailsVideo");
+
+      function getActiveExercise() {
+        const activeDay = workoutDays.find((item) => item.day === selectedExercise.day);
+        const activeExercise = activeDay.exercises[selectedExercise.exerciseIndex];
+        return { activeDay, activeExercise };
+      }
+
+      function updateDetails() {
+        const { activeDay, activeExercise } = getActiveExercise();
+        activeExerciseName.textContent = activeExercise.name;
+        detailsTitle.textContent = activeExercise.name;
+        detailsSub.textContent = `Day ${activeDay.day} • ${activeExercise.sets}`;
+        detailsDescription.textContent = activeExercise.description;
+        detailsVideo.src = activeExercise.videoUrl;
+      }
+
+      function renderDays() {
+        daysGrid.innerHTML = "";
+
+        workoutDays.forEach((dayItem) => {
+          const dayCard = document.createElement("div");
+          dayCard.className = "day-card";
+
+          const exerciseButtons = dayItem.exercises
+            .map((exercise, exerciseIndex) => {
+              const isActive =
+                selectedExercise.day === dayItem.day &&
+                selectedExercise.exerciseIndex === exerciseIndex;
+
+              return `
+                <button class="exercise-btn ${isActive ? "active" : ""}" data-day="${dayItem.day}" data-exercise-index="${exerciseIndex}">
+                  <div class="exercise-row">
+                    <div>
+                      <div class="exercise-meta">Exercise ${exerciseIndex + 1}</div>
+                      <div class="exercise-name">${exercise.name}</div>
+                    </div>
+                    <div class="set-pill">${exercise.sets}</div>
+                  </div>
+                </button>
+              `;
+            })
+            .join("");
+
+          dayCard.innerHTML = `
+            <div class="day-head">
+              <div>
+                <div class="label">Workout Day</div>
+                <div class="day-title">Day ${dayItem.day}</div>
+              </div>
+              <div class="pill">Rename later</div>
+            </div>
+
+            <div class="focus-box">
+              <div class="label">Main Focus</div>
+              <div class="details-text">${dayItem.focus}</div>
+            </div>
+
+            <div class="exercise-list">
+              ${exerciseButtons}
+            </div>
+
+            <div class="notes-box">
+              <div class="label">Notes</div>
+              <div class="notes-text">
+                Click an exercise to open its description and video on the side.
+              </div>
+            </div>
+          `;
+
+          daysGrid.appendChild(dayCard);
+        });
+
+        document.querySelectorAll(".exercise-btn").forEach((button) => {
+          button.addEventListener("click", () => {
+            selectedExercise = {
+              day: Number(button.dataset.day),
+              exerciseIndex: Number(button.dataset.exerciseIndex),
+            };
+            updateDetails();
+            renderDays();
+          });
+        });
+      }
+
+      updateDetails();
+      renderDays();
+    </script>
+  </body>
+</html>
